@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import * as L from '../src/logic';
+process.env.JWT_SECRET = 'test';
+test('prices and discount', () => assert.deepEqual(L.quote(['adult', 'child', 'student'], 'save10'), { subtotal: 290, discount: 29, total: 261 }));
+test('invalid promo and type', () => { assert.throws(() => L.quote(['adult'], 'NOPE')); assert.throws(() => L.quote(['vip'])); });
+test('payment to booking status', () => { assert.equal(L.payment('card'), 'confirmed'); assert.equal(L.payment('wallet', true), 'declined'); assert.equal(L.payment('cinema'), 'reserved'); assert.throws(() => L.payment('cash')); });
+test('references are unique', () => assert.equal(new Set(Array.from({ length: 500 }, L.bookingRef)).size, 500));
+test('token expiry and tampering', () => { assert.equal(L.readToken(L.makeToken(7)), 7); assert.equal(L.readToken(L.makeToken(7, 1)), null); assert.equal(L.readToken(L.makeToken(7).replace('7', '8')), null); });
+test('password hashing', () => { const h = L.hash('password1'); assert.ok(L.check('password1', h)); assert.ok(!L.check('other', h)); });
